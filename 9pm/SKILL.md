@@ -119,7 +119,7 @@ npx skills add tmrw-realityos/9pm-skill --skill 9pm -g
 
 To check for drift without reinstalling, run `9pm doctor` — its `Skill:` line compares the installed copy's `Skill guide stamp` against the public source — or compare this file's stamp line yourself against the copy at `https://raw.githubusercontent.com/tmrw-realityos/9pm-skill/main/skills/9pm/SKILL.md`, the same source the install command uses, trusted by default in sandboxes. Any difference means refresh. (The copy served at `https://9pm.ai/skills/9pm/SKILL.md` tracks platform releases and can briefly lag that source, so don't use it as the freshness reference.)
 
-Skill guide stamp: 2026-11-26.1 <!-- Bump on every material change to skill/*.md guidance: new date, or increment the .N serial for a further change on the same day. Agents treat any mismatch with the public source copy as a stale install. -->
+Skill guide stamp: 2026-12-04 <!-- Bump on every material change to skill/*.md guidance: new date, or increment the .N serial for a further change on the same day. Agents treat any mismatch with the public source copy as a stale install. -->
 
 ## Sandboxed Environments
 
@@ -137,7 +137,7 @@ Check before you send the user through that setup: **deploying through the conne
 
 It covers identity (`whoami`), listing and creating apps, deploying, deployment status and app URL. A deploy runs as begin, upload, finalize:
 
-1. `deploy_begin` with the app slug and a manifest of the built files (path, size, lowercase-hex sha256, content type). It returns a `deployId` and presigned upload URLs for the files whose content the platform does not already have - **at most 50 per response**. When it also returns a `nextCursor`, call `deploy_upload_targets` with that cursor and keep going until no cursor comes back: those later pages are the rest of your files, and a build with more than 50 new files cannot finalize if you skip them. A container app gets a single URL for the image tar instead.
+1. `deploy_begin` with the app slug and a manifest of the built files (path, size, lowercase-hex sha256, content type). It returns a `deployId` and presigned upload URLs for the files whose content the platform does not already have - **at most 50 per response**. When it also returns a `nextCursor`, call `deploy_upload_targets` with that cursor and keep going until no cursor comes back: those later pages are the rest of your files, and a build with more than 50 new files cannot finalize if you skip them. A container app gets a single URL for the image tar instead. For a single-page app with client-side routing, also pass `missingPages: "spa"` - the connector's form of `--spa`, with the same rules (see **Pages that do not exist** below); `"404"` is `--no-spa`, and leaving it out keeps the app's saved setting.
 2. PUT each file's bytes to its own URL from inside the sandbox.
 3. `deploy_finalize` with the `deployId`. It ingests in batches, so if it reports it is still uploading, call it again until it publishes and returns the live URL. For a container app it returns once the tar has been read back; poll `get_deployment_status` until the app is up.
 
