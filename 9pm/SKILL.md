@@ -119,7 +119,7 @@ npx skills add tmrw-realityos/9pm-skill --skill 9pm -g
 
 To check for drift without reinstalling, run `9pm doctor` — its `Skill:` line compares the installed copy's `Skill guide stamp` against the public source — or compare this file's stamp line yourself against the copy at `https://raw.githubusercontent.com/tmrw-realityos/9pm-skill/main/skills/9pm/SKILL.md`, the same source the install command uses, trusted by default in sandboxes. Any difference means refresh. (The copy served at `https://9pm.ai/skills/9pm/SKILL.md` tracks platform releases and can briefly lag that source, so don't use it as the freshness reference.)
 
-Skill guide stamp: 2026-12-09 <!-- Bump on every material change to skill/*.md guidance: new date, or increment the .N serial for a further change on the same day. Agents treat any mismatch with the public source copy as a stale install. -->
+Skill guide stamp: 2026-12-17 <!-- Bump on every material change to skill/*.md guidance: new date, or increment the .N serial for a further change on the same day. Agents treat any mismatch with the public source copy as a stale install. -->
 
 ## Sandboxed Environments
 
@@ -485,6 +485,8 @@ Add `--owner <organisation>` for an organisation's app. Show the user the record
 - `11`: timed out with every record found and nothing for the user to do. The platform is still finishing, or (CLI 0.101.0 or later) a moved domain is **waiting for reconnection** (see below); `wait` again, nothing needs changing.
 - `20`: failed or expired. The message says why. `9pm domains check <app> <hostname>` re-reads it; if the certificate failed, `9pm domains restart <app> <hostname>` starts validation over (the record values may change, so re-publish what it prints; never restart a domain that is only pending, it does not speed anything up); an expired domain is added again with `add`.
 - `1`: a usage, sign-in or permission error. `add`, `check`, `restart`, `remove` and `move` need permission to configure the app; `status` and `wait` only read.
+
+**A name that isn't in DNS.** `add` refuses a hostname whose domain DNS doesn't know at all (`409 custom_domain_not_in_dns`, CLI 0.131.0 or later), and nothing is added: usually the name is mistyped. The CLI prints the domain letter by letter. Show the user that spelling and ask whether it is right. If it is wrong, add the correct name. If it is right and the domain was registered only minutes ago, run the same `add` again with `--newly-registered` (over the API, `newlyRegistered: true` in the add body; the dashboard asks the same question with **Fix the name** and **It's newly registered, continue**). Never pass `--newly-registered` without asking the user first. If DNS can't be checked at that moment, the add goes ahead. A domain already added that is still not in DNS reads **not found in DNS: check the spelling** in `status` (reason `domain_not_found`, next step `fix_name`; CLI 0.130.0 or later): it spells the name, prints the `remove` command for it, and may say "Did you mean …?" with the `add` command for the name it found. Relay that as a suggestion and add the other name only once the user confirms it. `wait` keeps polling such a domain and exits `10`. If the name is right and new, run `9pm domains check <app> <hostname>` again after a few minutes; nothing needs to be published until the domain is in DNS.
 
 Rules for the records, whichever way they are added:
 
